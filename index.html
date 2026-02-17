@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    #ecom {
+      display: flex;
+    }
+
+    #cart {
+      position: relative;
+      border: 1px solid;
+      width: 30%;
+    }
+
+    #products {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-evenly;
+      width: 70%;
+    }
+
+
+    #products div {
+      width: 150px;
+      text-align: center;
+      box-shadow: 1px 1px 3px 1px;
+      border-radius: 10px;
+      margin: 5px;
+      padding: 5px;
+    }
+
+    #products div img {
+      width: 100%;
+    }
+    /* #products div img:hover{
+      width: 120%;
+    } */
+
+    table {
+      border: 1px solid grey;
+      border-collapse: collapse;
+      background-color: rgb(255, 255, 255);
+      position: absolute;
+      width: 100%;
+      color: rgb(46, 45, 45);
+    }
+
+    th {
+      background-color: rgb(169, 104, 231);
+      color: white;
+      border: 1px solid grey;
+      border-collapse: collapse;
+      padding: 10px 5px 10px 5px;
+      margin: 10px;
+      text-align: left;
+    }
+    td {
+      text-align: center;
+      padding: 10px 5px 10px 5px;
+
+      border: 1px solid grey;
+
+    }
+
+    .quanBtn {
+      border-radius:20px;
+      border: none;
+      background-color: rgba(255, 255, 255, 0);
+
+    }
+span{
+  padding: 10px 5px 10px 5px;
+}
+    .quanBtn:hover {
+      transition-duration: 300ms;
+      background-color: rgb(204, 160, 245);
+      border-color: black;
+      color: rgb(255, 255, 255);
+    }
+    #totalDis {
+      text-align: right;
+    }
+    tr:nth-child(even){
+      background-color: rgb(199, 139, 255);
+      color: white;
+    }
+    tr:nth-child(odd){
+      background-color: rgb(255, 255, 255);
+    }
+    
+  </style>
+</head>
+
+<body>
+  <h1 id="d2"></h1>
+  <h3>products</h3>
+  <div id="ecom">
+    <div id="products"></div>
+    <div id="cart">
+      <h3>Cart <span id="items"></span></h3>
+      <h3 id="totalDis">total:$<span id="total">00.00</span></h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40%">Title</th>
+            <th style="width:25%">Quantity</th>
+            <th style="width:20%">Price</th>
+            <th style="width:15%">Total</th>
+          </tr>
+        </thead>
+        <tbody id="cartList">
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <button onclick="nextset()">Next</button>
+  <script>
+    var s = 0;
+    var cartItems = [];
+    function genTable(products) {
+      document.getElementById("products").innerHTML = "";
+      products.forEach(function (product) {
+        var productCard = document.createElement("div");
+        var productImg = document.createElement("img");
+        productImg.src = product.thumbnail;
+        productCard.appendChild(productImg);
+        var productTitle = document.createElement("h4");
+        productTitle.innerHTML = product.title + "<br>$" + product.price
+        productCard.appendChild(productTitle)
+        var addToCartBtn = document.createElement("button");
+        addToCartBtn.innerText = "Add To Cart";
+        addToCartBtn.onclick = function () {
+          addToCart(product);
+        };
+        productCard.appendChild(addToCartBtn);
+
+        document.getElementById("products").appendChild(productCard);
+      });
+    }
+    function addToCart(item) {
+      item.quantity = 1
+      if(cartItems.indexOf(item)+1){
+        return
+      }
+      cartItems.push(item);
+      document.getElementById("items").innerText=cartItems.length
+      genCart();
+    }
+
+    function genCart() {
+      document.getElementById("cartList").innerHTML = "";
+      var totalBill = 0
+      var total = document.getElementById("total")
+      cartItems.forEach(function (item) {
+        var row = document.createElement("tr");
+        let quantity = item.quantity
+        var titleTd = document.createElement('td');
+        titleTd.innerText = item.title;
+
+
+        var quantityTd = document.createElement('td');
+        var decBtn = document.createElement('button');
+        if(item.quantity===1)
+        decBtn.innerHTML = '&#128465';
+      else
+        decBtn.innerHTML = '&#8722';
+        decBtn.classList.add('quanBtn')
+        decBtn.addEventListener('click', () => {
+          item.quantity = item.quantity - 1;
+          if (item.quantity === 0)
+            cartItems.splice(cartItems.indexOf(item), 1)
+      document.getElementById("items").innerText=cartItems.length
+
+          genCart()
+        }
+        );
+        var incBtn = document.createElement('button');
+        incBtn.innerHTML = '&#43';
+        incBtn.classList.add('quanBtn')
+        incBtn.addEventListener('click', () => {
+          item.quantity += 1;
+          genCart()
+        });
+        var text = document.createElement("span")
+        quantityTd.appendChild(decBtn);
+        text.innerText = quantity
+        quantityTd.appendChild(text)
+        quantityTd.appendChild(incBtn);
+        var priceTd = document.createElement('td');
+        priceTd.innerText = item.price;
+        var totalTd = document.createElement('td');
+        totalTd.innerText = item.price * quantity;
+        row.appendChild(titleTd);
+        row.appendChild(quantityTd);
+        row.appendChild(priceTd);
+        row.appendChild(totalTd);
+        item.totalPrice = item.price * quantity
+        totalBill += item.totalPrice
+        document.getElementById("cartList").appendChild(row);
+
+      });
+      total.innerText = totalBill
+
+    }
+    function getProducts() {
+      fetch("https://dummyjson.com/product?limit=40&skip=" + s)
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (data) {
+          genTable(data.products);
+        });
+    }
+    // function quantityControl(item,check){
+    //   if(check){
+    //     item.quantity+=1
+    //   }else{
+    //     item.quantity-=1
+    //   }
+    // }
+    function nextset() {
+      s = s + 10;
+      getProducts();
+    }
+
+    getProducts();
+    // function quantityManager(event,quantity,check){
+    //   if(check){
+    //     quantity
+    //   }
+
+    // }
+    // function getProducts() {
+    //     var http = new XMLHttpRequest()
+    //     http.open("GET", "https://dummyjson.com/product?limit=10&skip=" + s, true)
+    //     http.send()
+    //     console.log(http.response);
+    //     http.onreadystatechange = function () {
+    //         if (http.readyState == 4) {
+    //             var products = JSON.parse(http.response).products;
+    //             genTable(products)
+    //         }
+    //     }
+    // }
+
+    // function getProducts() {
+    //     fetch("https://dummyjson.com/product?limit=10&skip=" + s)
+    //         .then(function (res) { return res.json() })
+    //         .then(function (data) { console.log(data.products) })
+    //     console.log("HI");
+    // }
+
+    // http.onloadend = function () {
+    //     console.log(http.response);
+    // }
+
+    // console.log(http.readyState);
+    // console.dir(http)
+    // http.onreadystatechange = function () {
+    //     if (http.readyState === 1) {
+    //         document.getElementById("d1").innerText = "request sent"
+    //     }
+    //     if (http.readyState === 2) {
+    //         document.getElementById("d1").innerText = "request accepted"
+    //     }
+    //     if (http.readyState === 3) {
+    //         document.getElementById("d1").innerText = "Loading...."
+    //     }
+    //     if (http.readyState === 4) {
+    //         document.getElementById("d1").innerText = "Ipoindira chusko"
+    //     }
+    // }
+
+    // http.onload = function () {
+    //     // alert("Load Vachindi ramana")
+    //     document.getElementById("d1").innerText = "Loadinguuu.."
+    // }
+    // http.onloadend = function () {
+    //     // alert("Load Ethali ramana")
+    //     document.getElementById("d1").innerText = "Over.."
+
+    // }
+  </script>
+</body>
+
+</html>
